@@ -1,0 +1,109 @@
+{
+  "network": "Stellar Testnet",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "nativeXlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "seededAt": "2026-12-22T22:47:28.362Z",
+  "contractId": "CAM2BO3EIVJVMDIZYXFQYLOPQTG5FXHRMDSEZG5J2E7ZRKOHA65BYPKO",
+  "wasmSha256": "93e3f6de9542f592fab7225e65a3940c080b36634cdcfa7925bf2a292fe3e0f0",
+  "wasmBytes": 15543,
+  "accounts": {
+    "deployer": "GATFWRSJRT5IWAE7JSI2IFKW4FFRRUPDR3FLRIVB2K34GESEMITA2ENB",
+    "maya": "GD7SW7Z2MRF4QANOMFIFT2OJUT3LMR5LMHXOOTTMOTG5KPOEDW764V3H",
+    "ada": "GCWX2I465TMUIYV4WYJE7E3TORSVJLV2DZ7PADEXEOTMDMNXUQW4ZAWV",
+    "tunde": "GAVJJEA6WYQHOWOP6EN7E7HM2FATCHKXEGJS3B4C3G44KR2WKEA3LLZP"
+  },
+  "overpayCheck": {
+    "itemId": 1,
+    "attemptedStroops": "250000000",
+    "remainingStroops": "200000000",
+    "result": "Error(Contract, #7) ExceedsRemaining"
+  },
+  "transactions": {
+    "wasmUpload": "8bcd4b6ec3e043310de19ce0858fbc4724d52f71d1f03b165085a1a201bdb473",
+    "contractDeploy": "86c2f54a491086bb43a61ffc06e85604f35cb8e6ee9d26fb4c8d95e3f209a68d",
+    "addItem1": "3eee7b428391aeca0b41522edf173fca74b2865e0fa3623d98c0869baf7c8ba4",
+    "contributeItem1Ada": "fa9d4735b6db12268e360325fba79091d44548423860e484cb8729df1ca82a29",
+    "addItem2": "fb8c87a0e7bfba5d253c2221f5c91b95ded9f5bae2ea0f1a85a762c125e5ccd5",
+    "contributeItem2Ada": "6b906b378cf47eb63b7c450664627bf02347f1c8e7cf4e09e939122d97774ad7",
+    "addItem3": "170e5186a2160176cd96f001ecff69a44c9a7b17e85a6fba63c7a26b722b7c6c",
+    "addItem4": "63c175fafa757b34de9abf5057bd1a53e1ed257c1c05a85524e622434fa57a55",
+    "contributeItem4Ada": "53588e76597e2481d1f5dc00ad5c055991656a79ce61f95b511c80caa4e3e990",
+    "contributeItem4Tunde": "07bf207fe29e88015bb395124dce771b32089dad7e247eee2ae2cd476b35fbf2",
+    "claimItem4Maya": "28aa0b9bfc9c96fddacc96610dd36594518895819954b7aa66659c521eb0c91d",
+    "addItem5": "f95fa4da8428500c708bd20c043960659bbe08bcac4f971562b44164d7d9f66d",
+    "contributeItem5Ada": "54b41682880d5102fc1a08008a5aeb4d71aac31643f8b4dee6715c3db66bd7e0",
+    "refundItem5": "740ec8f6acbc5230336eaca8b6a2f2df87b8f55cf671f2d3b2c23004d32f90d7"
+  },
+  "itemsSnapshot": [
+    {
+      "id": 1,
+      "owner": "GD7SW7Z2MRF4QANOMFIFT2OJUT3LMR5LMHXOOTTMOTG5KPOEDW764V3H",
+      "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "title": "Studio Noise-Canceling Headphones",
+      "category": "audio",
+      "priceStroops": "500000000",
+      "fundedStroops": "300000000",
+      "deadline": 1799189169,
+      "status": "0",
+      "contributors": [
+        "GCWX2I465TMUIYV4WYJE7E3TORSVJLV2DZ7PADEXEOTMDMNXUQW4ZAWV"
+      ]
+    },
+    {
+      "id": 2,
+      "owner": "GD7SW7Z2MRF4QANOMFIFT2OJUT3LMR5LMHXOOTTMOTG5KPOEDW764V3H",
+      "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "title": "Compact Espresso Machine",
+      "category": "kitchen",
+      "priceStroops": "800000000",
+      "fundedStroops": "200000000",
+      "deadline": 1799189169,
+      "status": "0",
+      "contributors": [
+        "GCWX2I465TMUIYV4WYJE7E3TORSVJLV2DZ7PADEXEOTMDMNXUQW4ZAWV"
+      ]
+    },
+    {
+      "id": 3,
+      "owner": "GD7SW7Z2MRF4QANOMFIFT2OJUT3LMR5LMHXOOTTMOTG5KPOEDW764V3H",
+      "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "title": "Tactile Mechanical Keyboard",
+      "category": "desk",
+      "priceStroops": "400000000",
+      "fundedStroops": "0",
+      "deadline": 1799189169,
+      "status": "0",
+      "contributors": []
+    },
+    {
+      "id": 4,
+      "owner": "GD7SW7Z2MRF4QANOMFIFT2OJUT3LMR5LMHXOOTTMOTG5KPOEDW764V3H",
+      "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "title": "Point-and-Shoot 35mm Camera",
+      "category": "camera",
+      "priceStroops": "300000000",
+      "fundedStroops": "300000000",
+      "deadline": 1799189169,
+      "status": "2",
+      "contributors": [
+        "GCWX2I465TMUIYV4WYJE7E3TORSVJLV2DZ7PADEXEOTMDMNXUQW4ZAWV",
+        "GAVJJEA6WYQHOWOP6EN7E7HM2FATCHKXEGJS3B4C3G44KR2WKEA3LLZP"
+      ]
+    },
+    {
+      "id": 5,
+      "owner": "GD7SW7Z2MRF4QANOMFIFT2OJUT3LMR5LMHXOOTTMOTG5KPOEDW764V3H",
+      "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "title": "Weekend Vinyl Turntable",
+      "category": "vinyl",
+      "priceStroops": "600000000",
+      "fundedStroops": "100000000",
+      "deadline": 1797979632,
+      "status": "3",
+      "contributors": [
+        "GCWX2I465TMUIYV4WYJE7E3TORSVJLV2DZ7PADEXEOTMDMNXUQW4ZAWV"
+      ]
+    }
+  ]
+}

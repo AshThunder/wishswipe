@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.env.local
+contracts/wishswipe-escrow/target
+contracts/wishswipe-escrow/test_snapshots
+*.tsbuildinfo
