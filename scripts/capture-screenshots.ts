@@ -1,124 +1,103 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { chromium } from "playwright-core";
+import { chromium, type Page } from "playwright-core";
 
 const PORT = 5177;
-const URL = `http://127.0.0.1:${PORT}`;
-const DOCS_DIR = path.resolve("docs");
+const BASE = process.env.CAPTURE_URL ?? `http://127.0.0.1:${PORT}`;
+const DOCS = path.resolve("docs");
+const FUND_ITEM = process.env.FUND_ITEM ?? "Compact Espresso Machine";
 
-async function waitForServer(url: string, timeoutMs = 15000): Promise<void> {
-  const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
-    try {
-      const res = await fetch(url);
-      if (res.ok) return;
-    } catch {
-      // retry
-    }
+async function waitForServer(url: string) {
+  for (let i = 0; i < 60; i++) {
+    try { if ((await fetch(url)).ok) return; } catch { /* retry */ }
     await new Promise((r) => setTimeout(r, 300));
   }
-  throw new Error(`Server at ${url} did not become ready in ${timeoutMs}ms`);
+  throw new Error("server not ready");
+}
+
+function watch(page: Page, errors: string[]) {
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("pageerror", (e) => errors.push(String(e)));
+}
+
+async function overflow(page: Page) {
+  return page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 }
 
 async function main() {
-  fs.mkdirSync(DOCS_DIR, { recursive: true });
-  const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--host", "127.0.0.1", "--strictPort"], {
-    stdio: "ignore",
-    detached: false,
-  });
-
+  fs.mkdirSync(DOCS, { recursive: true });
+  const local = !process.env.CAPTURE_URL;
+  const server = local
+    ? spawn("npx", ["vite", "preview", "--port", String(PORT), "--host", "127.0.0.1", "--strictPort"], { stdio: "ignore" })
+    : null;
+  const errors: string[] = [];
+  const results: Record<string, unknown> = {};
   try {
-    await waitForServer(URL);
-    const browser = await chromium.launch({
-      executablePath: "/usr/bin/google-chrome",
-      headless: true,
-      args: ["--no-sandbox", "--disable-gpu"],
-    });
+    if (local) await waitForServer(BASE);
+    const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
 
-    const consoleErrors: string[] = [];
-
-    // 1. Desktop 1440x900
-    const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    // Desktop
+    const desktop = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const page = await desktop.newPage();
-    page.on("console", (msg) => {
-      if (msg.type() === "error") consoleErrors.push(msg.text());
-    });
-    page.on("pageerror", (err) => consoleErrors.push(String(err)));
+    watch(page, errors);
+    await page.goto(BASE, { waitUntil: "networkidle" });
+    await page.waitForTimeout(1600);
+    results.desktopOverflow = await overflow(page);
+    await page.screenshot({ path: path.join(DOCS, "01-deck-desktop.png"), fullPage: true });
 
-    await page.goto(URL, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1500);
-
-    const desktopOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth
-    );
-    console.log("Desktop horizontal overflow:", desktopOverflow);
-
-    await page.screenshot({ path: path.join(DOCS_DIR, "01-deck-desktop.png") });
-    console.log("Saved docs/01-deck-desktop.png");
-
-    // Verify keyboard skip + undo
-    const firstTitleBefore = await page.locator("article h2").first().textContent();
-    await page.keyboard.press("ArrowLeft");
-    await page.waitForTimeout(350);
-    const firstTitleAfterSkip = await page.locator("article h2").first().textContent();
-    await page.keyboard.press("z");
-    await page.waitForTimeout(350);
-    const firstTitleAfterUndo = await page.locator("article h2").first().textContent();
-    console.log("Keyboard skip+undo:", { firstTitleBefore, firstTitleAfterSkip, firstTitleAfterUndo });
-
-    // Open Chip-In sheet via Right Arrow
-    await page.keyboard.press("ArrowRight");
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: path.join(DOCS_DIR, "02-chip-in-desktop.png") });
-    console.log("Saved docs/02-chip-in-desktop.png");
-
-    // Click "Fill remaining" and submit REAL Testnet tx to trigger the 100% FUNDED flip!
-    const fillBtn = page.getByRole("button", { name: /Fill remaining/i });
-    if (await fillBtn.isVisible()) {
-      await fillBtn.click();
-      await page.waitForTimeout(200);
-      await page.getByRole("button", { name: /^Chip in /i }).click();
-      console.log("Submitted live Testnet chip-in from Demo Wallet (Tunde)... waiting for confirmation...");
-      await page.locator(".card-flip-inner.is-flipped").first().waitFor({ timeout: 60000 });
+    // Bring the fundable item to the top if needed
+    for (let i = 0; i < 4; i++) {
+      const title = await page.locator("article h2").first().textContent();
+      if (title?.trim() === FUND_ITEM) break;
+      await page.keyboard.press("ArrowLeft");
       await page.waitForTimeout(600);
-      await page.screenshot({ path: path.join(DOCS_DIR, "03-funded-flip-desktop.png") });
-      console.log("Saved docs/03-funded-flip-desktop.png");
     }
+    await page.keyboard.press("ArrowRight");
+    await page.getByRole("dialog").waitFor();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(DOCS, "02-chip-in-desktop.png") });
 
+    await page.getByRole("button", { name: /Fill remaining/i }).click();
+    await page.getByRole("button", { name: /^Chip in /i }).click();
+    await page.locator(".card-flip-inner.is-flipped").first().waitFor({ timeout: 90000 });
+    await page.waitForTimeout(1500);
+    const txLink = await page.locator(".card-face-back a[href*='stellar.expert']").first().getAttribute("href").catch(() => null);
+    results.fundedTx = txLink;
+    await page.screenshot({ path: path.join(DOCS, "03-funded-flip-desktop.png") });
     await desktop.close();
 
-    // 2. Mobile 390x844
-    const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    const mPage = await mobile.newPage();
-    mPage.on("pageerror", (err) => consoleErrors.push(String(err)));
+    // Mobile 390
+    const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const m = await mobile.newPage();
+    watch(m, errors);
+    await m.goto(BASE, { waitUntil: "networkidle" });
+    await m.waitForTimeout(1600);
+    results.mobileOverflow = await overflow(m);
+    await m.screenshot({ path: path.join(DOCS, "04-deck-mobile-390.png"), fullPage: true });
 
-    await mPage.goto(URL, { waitUntil: "networkidle" });
-    await mPage.waitForTimeout(1500);
+    // Peeking stack close-up
+    const deck = m.locator(".card-flip-scene").first();
+    const box = await deck.boundingBox();
+    if (box) {
+      await m.screenshot({
+        path: path.join(DOCS, "06-stack-mobile-390.png"),
+        fullPage: true,
+        clip: { x: 0, y: Math.max(0, box.y - 16), width: 390, height: box.height + 150 },
+      });
+    }
 
-    const mobileOverflow = await mPage.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth
-    );
-    console.log("Mobile 390px horizontal overflow:", mobileOverflow);
-
-    await mPage.screenshot({ path: path.join(DOCS_DIR, "04-deck-mobile-390.png") });
-    console.log("Saved docs/04-deck-mobile-390.png");
-
-    await mPage.getByRole("tab", { name: /All gifts/i }).click();
-    await mPage.waitForTimeout(300);
-    await mPage.screenshot({ path: path.join(DOCS_DIR, "05-ledger-mobile-390.png") });
-    console.log("Saved docs/05-ledger-mobile-390.png");
-
+    await m.getByRole("tab", { name: /All gifts/i }).click();
+    await m.waitForTimeout(400);
+    results.mobileLedgerOverflow = await overflow(m);
+    await m.screenshot({ path: path.join(DOCS, "05-ledger-mobile-390.png"), fullPage: true });
     await mobile.close();
     await browser.close();
-
-    console.log("Console/Page errors:", consoleErrors.length, consoleErrors);
   } finally {
-    server.kill("SIGTERM");
+    server?.kill("SIGTERM");
   }
+  results.consoleErrors = errors;
+  console.log(JSON.stringify(results, null, 2));
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main().catch((e) => { console.error(e); process.exit(1); });

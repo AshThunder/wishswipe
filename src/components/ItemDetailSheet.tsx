@@ -177,8 +177,8 @@ export function ItemDetailSheet({
                     type="button"
                     disabled={Boolean(busyAction)}
                     onClick={() => onClaim(item)}
-                    className="min-h-[48px] w-full rounded-[var(--radius-md)] px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-[#1E40AF] disabled:opacity-60"
-                    style={{ backgroundColor: "var(--funded)" }}
+                    className="min-h-[48px] w-full rounded-[var(--radius-md)] px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-[#A3134C] disabled:opacity-60"
+                    style={{ backgroundColor: "var(--accent)" }}
                   >
                     {busyAction === "claim"
                       ? "Claiming on Stellar…"

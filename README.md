@@ -14,9 +14,9 @@ Built by **Chris Golden** for **Stellar Hacks: Full Orbit** (Default Track).
 |---|---|---|
 | ![Desktop swipe deck](docs/01-deck-desktop.png) | ![Chip-in sheet](docs/02-chip-in-desktop.png) | ![Funded flip with confetti](docs/03-funded-flip-desktop.png) |
 
-| Mobile Deck (390px) | Mobile All Gifts & Ledger (390px) |
-|---|---|
-| ![Mobile swipe deck](docs/04-deck-mobile-390.png) | ![Mobile ledger](docs/05-ledger-mobile-390.png) |
+| Mobile Deck (390px) | Mobile All Gifts & Ledger (390px) | Peeking Card Stack (390px) |
+|---|---|---|
+| ![Mobile swipe deck](docs/04-deck-mobile-390.png) | ![Mobile ledger](docs/05-ledger-mobile-390.png) | ![Peeking stack](docs/06-stack-mobile-390.png) |
 
 ---
 
@@ -39,6 +39,7 @@ Built by **Chris Golden** for **Stellar Hacks: Full Orbit** (Default Track).
 | Add Gift #4 (35mm Camera, 30 XLM) | [`63c175fa…34fa57a55`](https://stellar.expert/explorer/testnet/tx/63c175fafa757b34de9abf5057bd1a53e1ed257c1c05a85524e622434fa57a55) |
 | Ada (15 XLM) + Tunde (15 XLM) fund #4 to 100% | [`5358e765…a4e3e990`](https://stellar.expert/explorer/testnet/tx/5358e76597e2481d1f5dc00ad5c055991656a79ce61f95b511c80caa4e3e990) / [`07bf207f…b35fbf2`](https://stellar.expert/explorer/testnet/tx/07bf207fe29e88015bb395124dce771b32089dad7e247eee2ae2cd476b35fbf2) |
 | Maya claims funded pot #4 (30 XLM) | [`28aa0b9b…eb0c91d`](https://stellar.expert/explorer/testnet/tx/28aa0b9bfc9c96fddacc96610dd36594518895819954b7aa66659c521eb0c91d) |
+| Browser demo chip-in of the remaining 60 XLM on #2 (Espresso Machine), card flips to FUNDED | [e121d809…1c466062](https://stellar.expert/explorer/testnet/tx/e121d809c3d0c045d2c0878bffcf13a373f79a287a899d6503bfa8fe1c466062) |
 | Expired Gift #5 `refund_all` (10 XLM returned) | [`740ec8f6…d32f90d7`](https://stellar.expert/explorer/testnet/tx/740ec8f6acbc5230336eaca8b6a2f2df87b8f55cf671f2d3b2c23004d32f90d7) |
 
 All proof metadata is stored in [`evidence/testnet-proof.json`](evidence/testnet-proof.json).
@@ -94,6 +95,10 @@ npm run build            # Production Vite bundle
 ```
 
 ---
+
+## Design
+
+Gift-wrap look: a raspberry primary (#C2185B) on wrapping-paper cream with plum ink outlines and chunky offset shadows. Each gift category has its own tinted card and colour identity (teal audio, coral kitchen, violet desk, blue camera, magenta vinyl, green travel, yellow books, pink tickets); text colours on those tints meet WCAG AA. The deck shows the next two cards peeking out behind the top card, offset, scaled and slightly rotated. Illustrations are original multi-colour SVGs drawn for this project. Dragging tilts the card, tints it and reveals a glowing CHIP IN or SKIP stamp, and releasing springs it back. When the last chip-in lands, the ring fills with a slight overshoot, the card flips in 3D to a wrapped-gift back with a ribbon-stamp FUNDED seal and bow, and gift-wrap confetti (ribbons, scraps, bows) falls. Phones that support it get a short vibration. Motion is removed when the device asks for reduced motion.
 
 ## Design & Credits
 

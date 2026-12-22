@@ -5,3 +5,6 @@ dist
 contracts/wishswipe-escrow/target
 contracts/wishswipe-escrow/test_snapshots
 *.tsbuildinfo
+.env*
+!.env.example
+.vercel

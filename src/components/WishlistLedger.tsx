@@ -1,7 +1,7 @@
 import { ArrowUpRight, CheckCircle2, Clock, RotateCcw } from "lucide-react";
 import { type TxActivity, type WishItem, formatXlm, percentFunded } from "../lib/types";
 import { CONTRACT_ID, explorerContractUrl, explorerTxUrl } from "../lib/stellar";
-import { GiftArtwork } from "./GiftArtwork";
+import { CATEGORY_THEME, GiftArtwork } from "./GiftArtwork";
 
 interface WishlistLedgerProps {
   items: readonly WishItem[];
@@ -19,11 +19,11 @@ export function WishlistLedger({
   return (
     <aside className="space-y-6" aria-label="Wishlist registry and on-chain activity">
       <section
-        className="rounded-[var(--radius-lg)] border p-5"
-        style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}
+        className="rounded-[var(--radius-lg)] border-[3px] p-5"
+        style={{ backgroundColor: "var(--surface)", borderColor: "#2B1530", boxShadow: "6px 6px 0 #2B1530" }}
       >
         <div className="flex items-baseline justify-between gap-2">
-          <h2 className="font-display text-lg font-semibold text-[var(--text)]">
+          <h2 className="font-display text-xl font-semibold text-[var(--text)]">
             All gifts on-chain
           </h2>
           <span className="text-xs font-medium tabular-nums text-[var(--text-muted)]">
@@ -35,46 +35,45 @@ export function WishlistLedger({
           {items.map((item) => {
             const pct = percentFunded(item);
             const selected = item.id === activeItemId;
+            const theme = CATEGORY_THEME[item.category];
             return (
               <li key={item.id}>
                 <button
                   type="button"
                   onClick={() => onSelectItem(item)}
-                  className="flex min-h-[60px] w-full items-center gap-3 rounded-[var(--radius-md)] border p-2.5 text-left transition-colors hover:bg-[var(--surface-subtle)]"
+                  className="flex min-h-[64px] w-full items-center gap-3 rounded-[var(--radius-md)] border-2 p-2.5 text-left transition-transform hover:-translate-y-0.5"
                   style={{
-                    borderColor: selected ? "var(--accent)" : "transparent",
-                    backgroundColor: selected ? "var(--surface-subtle)" : "transparent",
+                    borderColor: selected ? "#2B1530" : "transparent",
+                    backgroundColor: theme.card,
+                    boxShadow: selected ? "3px 3px 0 #2B1530" : "none",
                   }}
                 >
                   <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)]"
-                    style={{ backgroundColor: "var(--surface-subtle)" }}
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] border-2"
+                    style={{ backgroundColor: "#FFFFFF", borderColor: "#2B1530" }}
                   >
-                    <GiftArtwork category={item.category} className="h-9 w-9" />
+                    <GiftArtwork category={item.category} className="h-11 w-11" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-[var(--text)]">
                       {item.title}
                     </p>
-                    <p className="text-xs tabular-nums text-[var(--text-muted)]">
+                    <p className="text-xs font-medium tabular-nums" style={{ color: theme.ink }}>
                       {formatXlm(item.fundedStroops)} of {formatXlm(item.priceStroops)}
                     </p>
                   </div>
                   <span
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full border-2 px-2.5 py-0.5 text-xs font-semibold tabular-nums"
                     style={{
                       backgroundColor:
-                        item.status === "Refunded"
-                          ? "var(--danger-soft)"
-                          : item.status === "Funded" || item.status === "Claimed"
-                            ? "var(--funded-soft)"
-                            : "var(--accent-soft)",
+                        item.status === "Funded" || item.status === "Claimed" ? "#C2185B" : "#FFFFFF",
+                      borderColor: "#2B1530",
                       color:
-                        item.status === "Refunded"
-                          ? "#9F1239"
-                          : item.status === "Funded" || item.status === "Claimed"
-                            ? "#1E40AF"
-                            : "#115E59",
+                        item.status === "Funded" || item.status === "Claimed"
+                          ? "#FFFFFF"
+                          : item.status === "Refunded"
+                            ? "#9F1239"
+                            : "#2B1530",
                     }}
                   >
                     {item.status === "Claimed" && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -90,11 +89,11 @@ export function WishlistLedger({
       </section>
 
       <section
-        className="rounded-[var(--radius-lg)] border p-5"
-        style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}
+        className="rounded-[var(--radius-lg)] border-[3px] p-5"
+        style={{ backgroundColor: "var(--surface)", borderColor: "#2B1530", boxShadow: "6px 6px 0 #2B1530" }}
       >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-semibold text-[var(--text)]">
+          <h2 className="font-display text-xl font-semibold text-[var(--text)]">
             Testnet ledger proof
           </h2>
           <a

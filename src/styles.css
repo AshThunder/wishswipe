@@ -1,30 +1,33 @@
 @import "tailwindcss";
 @import "@fontsource/fredoka/500.css";
 @import "@fontsource/fredoka/600.css";
+@import "@fontsource/fredoka/700.css";
 @import "@fontsource/ibm-plex-sans/400.css";
 @import "@fontsource/ibm-plex-sans/500.css";
 @import "@fontsource/ibm-plex-sans/600.css";
 
 :root {
-  --bg: #f6f8fb;
+  /* Gift-wrap palette: raspberry primary, plum ink, wrapping-paper ground */
+  --bg: #fff6ee;
   --surface: #ffffff;
-  --surface-subtle: #edf1f7;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --line: #cbd5e1;
-  --accent: #0f766e;
-  --accent-hover: #115e59;
-  --accent-soft: #ccfbf1;
-  --funded: #1d4ed8;
-  --funded-soft: #dbeafe;
-  --danger: #be123c;
-  --danger-soft: #ffe4e6;
-  --pass: #475569;
+  --surface-subtle: #fbeee4;
+  --text: #2b1530;
+  --text-muted: #6b5566;
+  --line: #e6d3c6;
+  --accent: #c2185b;
+  --accent-hover: #a3134c;
+  --accent-soft: #ffe0ec;
+  --skip: #4c3a56;
+  --skip-soft: #ece4f0;
+  --danger: #9f1239;
+  --danger-soft: #ffe1e8;
+  --ribbon: #ffc93c;
   --radius-sm: 10px;
   --radius-md: 16px;
-  --radius-lg: 24px;
-  --shadow-card: 0 10px 28px -12px rgba(15, 23, 42, 0.14), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
-  --shadow-deck: 0 4px 12px -6px rgba(15, 23, 42, 0.1);
+  --radius-lg: 28px;
+  --shadow-card: 0 22px 40px -18px rgba(43, 21, 48, 0.32), 0 4px 10px -6px rgba(43, 21, 48, 0.18);
+  --shadow-deck: 0 10px 22px -14px rgba(43, 21, 48, 0.3);
+  --shadow-button: 0 4px 0 0 rgba(43, 21, 48, 0.9);
   --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
 }
@@ -47,13 +50,16 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background-color: var(--bg);
   color: var(--text);
   overflow-x: hidden;
+  /* Wrapping-paper polka dots: flat colour dots, no gradient */
+  background-color: var(--bg);
+  background-image: radial-gradient(circle, #f3dccb 1.6px, transparent 1.8px);
+  background-size: 26px 26px;
 }
 
 ::selection {
-  background-color: var(--accent-soft);
+  background-color: var(--ribbon);
   color: var(--text);
 }
 
@@ -62,7 +68,7 @@ h2,
 h3,
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -85,13 +91,43 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* Chunky pressable buttons */
+.btn-chunky {
+  box-shadow: var(--shadow-button);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out, background-color 150ms ease-out;
+}
+.btn-chunky:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.btn-chunky:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 0 rgba(43, 21, 48, 0.9);
+}
+
+/* Highlighter-marker emphasis in the hero */
+.marker {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.18em;
+  z-index: 0;
+}
+.marker::before {
+  content: "";
+  position: absolute;
+  inset: 0.52em -0.06em 0.06em;
+  background: var(--ribbon);
+  transform: rotate(-1.2deg);
+  border-radius: 3px;
+  z-index: -1;
 }
 
 /* 3D card flip for the signature FUNDED moment */
 .card-flip-scene {
-  perspective: 1200px;
+  perspective: 1400px;
 }
 
 .card-flip-inner {
@@ -99,7 +135,7 @@ button:disabled {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 620ms cubic-bezier(0.34, 1.3, 0.64, 1);
 }
 
 .card-flip-inner.is-flipped {
@@ -117,40 +153,81 @@ button:disabled {
   transform: rotateY(180deg);
 }
 
+/* Illustration life: idle bob, wobble on hover, tilt with drag */
+.gift-art {
+  transform-origin: 50% 80%;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: gift-bob 3.6s ease-in-out infinite;
+}
+.gift-hover:hover .gift-art {
+  animation: gift-wobble 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes gift-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+@keyframes gift-wobble {
+  0% { rotate: 0deg; }
+  30% { rotate: -7deg; }
+  60% { rotate: 5deg; }
+  100% { rotate: 0deg; }
+}
+
+/* Ring completion pop */
+@keyframes ring-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
+.ring-pop {
+  animation: ring-pop 560ms cubic-bezier(0.34, 1.56, 0.64, 1) 420ms both;
+}
+
+/* Stamp seal lands on the back of the card after the flip */
+@keyframes stamp-land {
+  0% { transform: rotate(-14deg) scale(2.1); opacity: 0; }
+  55% { transform: rotate(-7deg) scale(0.94); opacity: 1; }
+  100% { transform: rotate(-7deg) scale(1); opacity: 1; }
+}
+.is-flipped .stamp-seal {
+  animation: stamp-land 460ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 380ms both;
+}
+
+@keyframes bow-drop {
+  0% { transform: translateY(-26px) scale(0.6); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.is-flipped .bow-reveal {
+  animation: bow-drop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 760ms both;
+}
+
+/* Rubber-stamp ripple on drag stamps */
+.stamp-pop {
+  transition: opacity 90ms linear;
+}
+
 /* Modal overlay fade */
 @keyframes overlay-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-
 @keyframes sheet-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
-
-.animate-overlay-in {
-  animation: overlay-in 180ms ease-out;
-}
-
-.animate-sheet-in {
-  animation: sheet-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
+.animate-overlay-in { animation: overlay-in 180ms ease-out; }
+.animate-sheet-in { animation: sheet-in 240ms cubic-bezier(0.34, 1.3, 0.64, 1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-flip-inner,
-  .animate-overlay-in,
-  .animate-sheet-in,
-  * {
+  .gift-art,
+  .ring-pop,
+  .is-flipped .stamp-seal,
+  .is-flipped .bow-reveal {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

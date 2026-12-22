@@ -42,6 +42,7 @@ import {
 } from "./lib/demo-wallets";
 import { connectFreighterWallet } from "./lib/wallet";
 import { SwipeCard } from "./components/SwipeCard";
+import { GiftArtwork } from "./components/GiftArtwork";
 import { ConfettiBurst } from "./components/ConfettiBurst";
 import { ChipInSheet } from "./components/ChipInSheet";
 import { AddWishSheet } from "./components/AddWishSheet";
@@ -408,18 +409,18 @@ export function App() {
   };
 
   return (
-    <div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-dvh text-[var(--text)]">
       {/* Header */}
       <header className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <a href="#top" className="inline-flex items-center gap-2.5 text-[var(--text)] no-underline">
           <span
-            className="flex h-10 w-10 items-center justify-center rounded-[12px]"
-            style={{ backgroundColor: "var(--accent)", color: "#FFFFFF" }}
+            className="flex h-11 w-11 -rotate-6 items-center justify-center rounded-[13px] border-2"
+            style={{ backgroundColor: "var(--accent)", borderColor: "#2B1530", color: "#FFFFFF", boxShadow: "3px 3px 0 #2B1530" }}
             aria-hidden="true"
           >
             <Gift className="h-5 w-5" />
           </span>
-          <span className="font-display text-2xl font-semibold tracking-tight">WishSwipe</span>
+          <span className="font-display text-[28px] font-bold tracking-tight">WishSwipe</span>
         </a>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -465,8 +466,8 @@ export function App() {
               setModalError(null);
               setAddWishOpen(true);
             }}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
-            style={{ backgroundColor: "var(--accent)" }}
+            className="btn-chunky inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+            style={{ backgroundColor: "var(--accent)", borderColor: "#2B1530" }}
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add wish
@@ -504,35 +505,18 @@ export function App() {
           {/* Left/Primary Column: Headline + Swipe Deck */}
           <section className="flex flex-col items-center">
             <div className="w-full max-w-[440px] text-center lg:text-left">
-              <h1 className="font-display text-3xl font-semibold leading-[1.12] text-[var(--text)] sm:text-4xl">
-                Swipe right to chip in until each gift is{" "}
-                <span className="relative inline-block">
-                  <span>exactly funded</span>
-                  <svg
-                    viewBox="0 0 180 12"
-                    fill="none"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-1.5 left-0 h-3 w-full"
-                    preserveAspectRatio="none"
-                  >
-                    <path
-                      d="M3 8.5C44 2.5 132 2 177 8"
-                      stroke="#0F766E"
-                      strokeWidth="3.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
+              <h1 className="font-display text-[34px] font-bold leading-[1.08] text-[var(--text)] sm:text-[42px]">
+                Swipe right to chip in until every gift is <span className="marker">exactly funded</span>.
               </h1>
-              <p className="mt-3 text-base text-[var(--text-muted)]">
-                A Soroban escrow holds each pot in Testnet XLM, blocks overpaying past the price,
-                and refunds everyone if a deadline passes unfunded.
+              <p className="mt-4 text-base text-[var(--text-muted)]">
+                Maya’s birthday list is below. Swipe right on what you’d chip in for; a Soroban escrow
+                holds the pot, refuses anything over the price, and refunds everyone if the deadline passes.
               </p>
             </div>
 
             {/* Demo persona bar */}
             {walletMode === "demo" && (
-              <div className="mt-4 flex w-full max-w-[440px] flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2" style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}>
+              <div className="mt-4 flex w-full max-w-[440px] flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border-2 px-3 py-2" style={{ backgroundColor: "var(--surface)", borderColor: "#2B1530" }}>
                 <span className="text-xs font-medium text-[var(--text-muted)]">
                   Acting as
                 </span>
@@ -545,10 +529,11 @@ export function App() {
                         type="button"
                         onClick={() => setActivePersona(p.id)}
                         aria-pressed={selected}
-                        className="min-h-[36px] rounded-full px-3 text-xs font-semibold transition-colors"
+                        className="min-h-[40px] rounded-full border-2 px-3 text-xs font-semibold transition-colors"
                         style={{
-                          backgroundColor: selected ? "var(--accent-soft)" : "var(--surface-subtle)",
-                          color: selected ? "#115E59" : "var(--text)",
+                          backgroundColor: selected ? "var(--accent)" : "var(--surface)",
+                          borderColor: selected ? "#2B1530" : "var(--line)",
+                          color: selected ? "#FFFFFF" : "var(--text)",
                         }}
                       >
                         {p.name} ({p.role === "Birthday Owner" ? "Owner" : "Friend"})
@@ -566,11 +551,11 @@ export function App() {
                 role="tab"
                 aria-selected={mobileTab === "deck"}
                 onClick={() => setMobileTab("deck")}
-                className="min-h-[44px] flex-1 rounded-[var(--radius-sm)] border text-sm font-semibold transition-colors"
+                className="min-h-[44px] flex-1 rounded-[var(--radius-sm)] border-2 text-sm font-semibold transition-colors"
                 style={{
                   backgroundColor: mobileTab === "deck" ? "var(--text)" : "var(--surface)",
                   color: mobileTab === "deck" ? "#FFFFFF" : "var(--text)",
-                  borderColor: "var(--line)",
+                  borderColor: "#2B1530",
                 }}
               >
                 Swipe deck ({deckItems.length})
@@ -580,11 +565,11 @@ export function App() {
                 role="tab"
                 aria-selected={mobileTab === "ledger"}
                 onClick={() => setMobileTab("ledger")}
-                className="min-h-[44px] flex-1 rounded-[var(--radius-sm)] border text-sm font-semibold transition-colors"
+                className="min-h-[44px] flex-1 rounded-[var(--radius-sm)] border-2 text-sm font-semibold transition-colors"
                 style={{
                   backgroundColor: mobileTab === "ledger" ? "var(--text)" : "var(--surface)",
                   color: mobileTab === "ledger" ? "#FFFFFF" : "var(--text)",
-                  borderColor: "var(--line)",
+                  borderColor: "#2B1530",
                 }}
               >
                 All gifts ({items.length})
@@ -595,32 +580,32 @@ export function App() {
             <div
               className={`mt-5 w-full max-w-[400px] ${mobileTab === "ledger" ? "hidden lg:block" : "block"}`}
             >
-              <div className="relative h-[456px] w-full">
+              <div className="relative mr-3 h-[540px] w-[calc(100%-12px)] sm:h-[556px]">
                 <ConfettiBurst triggerKey={confettiKey} />
 
                 {deckItems.length === 0 ? (
                   <div
-                    className="flex h-full flex-col items-center justify-center rounded-[var(--radius-lg)] border p-8 text-center"
-                    style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}
+                    className="relative flex h-full flex-col items-center justify-center overflow-hidden rounded-[var(--radius-lg)] border-[3px] p-8 text-center"
+                    style={{ backgroundColor: "#FFE0EC", borderColor: "#2B1530", boxShadow: "var(--shadow-card)" }}
                   >
-                    <div
-                      className="flex h-16 w-16 items-center justify-center rounded-full"
-                      style={{ backgroundColor: "var(--surface-subtle)", color: "var(--accent)" }}
-                    >
-                      <Gift className="h-8 w-8" aria-hidden="true" />
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 w-6 -translate-x-1/2 border-x-2" style={{ backgroundColor: "#FFC93C", borderColor: "#2B1530" }} />
+                    <div className="gift-hover relative">
+                      <GiftArtwork category="tickets" className="h-36 w-36" />
                     </div>
-                    <h2 className="mt-4 font-display text-2xl font-semibold text-[var(--text)]">
-                      You’ve seen every gift
+                    <h2 className="relative mt-2 rounded-[12px] border-2 px-3 py-1 font-display text-2xl font-semibold text-[var(--text)]" style={{ backgroundColor: "#FFFFFF", borderColor: "#2B1530" }}>
+                      That’s the whole deck
                     </h2>
-                    <p className="mt-2 max-w-[26ch] text-sm text-[var(--text-muted)]">
-                      Bring skipped cards back to the deck or add a new wish on Stellar Testnet.
+                    <p className="relative mt-3 max-w-[28ch] rounded-[10px] px-2 text-sm text-[var(--text)]" style={{ backgroundColor: "#FFE0EC" }}>
+                      {skippedIds.length > 0
+                        ? "You skipped " + (skippedIds.length === 1 ? "one gift" : skippedIds.length + " gifts") + ". Give them another look, or add something new."
+                        : "Every gift here has been seen. Add a wish and it joins the deck on Stellar Testnet."}
                     </p>
                     <div className="mt-6 flex flex-wrap justify-center gap-2.5">
                       <button
                         type="button"
                         onClick={handleResetDeck}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors hover:bg-[var(--surface-subtle)]"
-                        style={{ borderColor: "var(--line)", color: "var(--text)" }}
+                        className="relative inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 px-4 text-sm font-semibold"
+                        style={{ borderColor: "#2B1530", color: "var(--text)", backgroundColor: "#FFFFFF" }}
                       >
                         <RotateCcw className="h-4 w-4" aria-hidden="true" />
                         Reset deck
@@ -628,8 +613,8 @@ export function App() {
                       <button
                         type="button"
                         onClick={() => setAddWishOpen(true)}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
-                        style={{ backgroundColor: "var(--accent)" }}
+                        className="btn-chunky relative inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 px-4 text-sm font-semibold text-white"
+                        style={{ backgroundColor: "var(--accent)", borderColor: "#2B1530" }}
                       >
                         <Plus className="h-4 w-4" aria-hidden="true" />
                         Add wish
@@ -661,16 +646,16 @@ export function App() {
               </div>
 
               {/* Tactile Button Fallbacks (mobile & keyboard parity) */}
-              <div className="mt-5 flex items-center justify-center gap-4">
+              <div className="mt-12 flex items-center justify-center gap-5">
                 <button
                   type="button"
                   onClick={handleSkipTop}
                   disabled={!topItem || flippedItemId === topItem?.id}
-                  className="inline-flex h-14 w-14 items-center justify-center rounded-full border transition-transform active:scale-95 disabled:opacity-40"
+                  className="btn-chunky inline-flex h-16 w-16 items-center justify-center rounded-full border-[3px] disabled:opacity-40"
                   style={{
-                    backgroundColor: "var(--surface)",
-                    borderColor: "var(--line)",
-                    color: "var(--pass)",
+                    backgroundColor: "#FFFFFF",
+                    borderColor: "#2B1530",
+                    color: "var(--skip)",
                   }}
                   aria-label="Skip this gift (Left arrow)"
                   title="Skip (Left arrow)"
@@ -682,11 +667,11 @@ export function App() {
                   type="button"
                   onClick={handleUndoSkip}
                   disabled={skippedIds.length === 0}
-                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border transition-transform active:scale-95 disabled:opacity-40"
+                  className="btn-chunky inline-flex h-12 w-12 items-center justify-center rounded-full border-2 disabled:opacity-40"
                   style={{
-                    backgroundColor: "var(--surface)",
-                    borderColor: "var(--line)",
-                    color: "var(--text-muted)",
+                    backgroundColor: "#FFC93C",
+                    borderColor: "#2B1530",
+                    color: "#2B1530",
                   }}
                   aria-label="Bring back skipped gift (Z)"
                   title="Undo skip (Z)"
@@ -698,8 +683,8 @@ export function App() {
                   type="button"
                   onClick={handleOpenChipInForTop}
                   disabled={!topItem}
-                  className="inline-flex h-14 min-w-[148px] items-center justify-center gap-2 rounded-full px-6 text-base font-semibold text-white transition-transform hover:bg-[var(--accent-hover)] active:scale-95 disabled:opacity-40"
-                  style={{ backgroundColor: "var(--accent)" }}
+                  className="btn-chunky inline-flex h-16 min-w-[160px] items-center justify-center gap-2 rounded-full border-[3px] px-6 font-display text-lg font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-40"
+                  style={{ backgroundColor: "var(--accent)", borderColor: "#2B1530" }}
                   aria-label="Chip in on this gift (Right arrow)"
                 >
                   <Heart className="h-5 w-5" aria-hidden="true" />
@@ -708,7 +693,7 @@ export function App() {
               </div>
 
               <div className="mt-3 flex items-center justify-between text-xs text-[var(--text-muted)]">
-                <span>Drag card or press Left / Right arrows</span>
+                <span>Flick left to skip, right to chip in</span>
                 <button
                   type="button"
                   onClick={() => void syncFromChain()}

@@ -174,9 +174,9 @@ export function ChipInSheet({
                       }}
                       className="min-h-[44px] rounded-[var(--radius-sm)] border px-3.5 text-sm font-semibold tabular-nums transition-colors"
                       style={{
-                        borderColor: "var(--funded)",
+                        borderColor: "var(--accent)",
                         backgroundColor: "var(--funded-soft)",
-                        color: "#1E40AF",
+                        color: "#7A1F3D",
                       }}
                     >
                       Fill remaining ({formatXlm(rem)})
