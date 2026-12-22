@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --port 5175",
+    "dev": "vite --port 5177",
     "build": "tsc -b && vite build",
-    "preview": "vite preview --port 5175",
+    "preview": "vite preview --port 5177",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:contract": "cd contracts/wishswipe-escrow && cargo test",

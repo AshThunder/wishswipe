@@ -62,7 +62,6 @@ async function main() {
 
   const nowSec = Math.floor(Date.now() / 1000);
   const twoWeeks = BigInt(nowSec + 14 * 86_400);
-  const shortDeadline = BigInt(nowSec + 25);
 
   const txs: Record<string, string> = {
     wasmUpload: deployed.wasmUploadTx,
