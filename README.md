@@ -2,6 +2,8 @@
 
 **Swipe right to chip in on a friend’s birthday or graduation gift until each pot is exactly funded on Stellar.**
 
+**Live demo:** https://wishswipe-teal.vercel.app
+
 WishSwipe turns a group wishlist into a playful, Tinder-style swipe deck backed by a real Soroban escrow smart contract on Stellar Testnet. Friends swipe right (or press `→`) to chip in with Testnet XLM, each gift’s progress ring fills smoothly toward 100%, and the final contribution flips the card to **FUNDED** with confetti. The Soroban contract caps contributions at the exact item price so nobody can overpay, lets the wishlist owner claim once funded, and refunds every contributor in full if a deadline passes unfunded.
 
 Built by **Chris Golden** for **Stellar Hacks: Full Orbit** (Default Track).
