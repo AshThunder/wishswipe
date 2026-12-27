@@ -41,6 +41,16 @@ import {
   markDemoPersonaFunded,
 } from "./lib/demo-wallets";
 import { connectFreighterWallet } from "./lib/wallet";
+import { fundWithFriendbot } from "./lib/friendbot";
+import {
+  clearVisitorWallet,
+  createVisitorWallet,
+  getVisitorKeypair,
+  loadVisitorWallet,
+  markVisitorWalletFunded,
+  type VisitorWallet,
+} from "./lib/visitor-wallet";
+import { DemoWalletPanel, type VisitorWalletStatus } from "./components/DemoWalletPanel";
 import { SwipeCard } from "./components/SwipeCard";
 import { GiftArtwork } from "./components/GiftArtwork";
 import { ConfettiBurst } from "./components/ConfettiBurst";
@@ -69,6 +79,12 @@ export function App() {
   const [activePersona, setActivePersona] = useState<PersonaId>("tunde");
   const [freighterAddress, setFreighterAddress] = useState<string | null>(null);
   const [walletNotice, setWalletNotice] = useState<string | null>(null);
+  const [visitorWallet, setVisitorWallet] = useState<VisitorWallet | null>(() => loadVisitorWallet());
+  const [visitorStatus, setVisitorStatus] = useState<VisitorWalletStatus>(() =>
+    loadVisitorWallet()?.funded ? "ready" : "idle"
+  );
+  const [visitorStatusText, setVisitorStatusText] = useState<string | null>(null);
+  const [visitorFallbackReason, setVisitorFallbackReason] = useState<string | null>(null);
 
   // Dialogs & feedback
   const [chipInItem, setChipInItem] = useState<WishItem | null>(null);
@@ -86,15 +102,25 @@ export function App() {
     [personas, activePersona]
   );
 
+  // The visitor's own demo wallet signs in demo mode once it is funded.
+  const visitorActive = Boolean(visitorWallet?.funded);
+  const usingPersona = walletMode === "demo" && !visitorActive;
+
   const activeAddress =
     walletMode === "freighter" && freighterAddress
       ? freighterAddress
-      : currentPersonaObj.publicKey;
+      : visitorActive && visitorWallet
+        ? visitorWallet.publicKey
+        : currentPersonaObj.publicKey;
 
   const activeSignerLabel =
     walletMode === "freighter" && freighterAddress
       ? `Freighter (${shortAddress(freighterAddress)})`
-      : `${currentPersonaObj.name} (${currentPersonaObj.role})`;
+      : visitorActive && visitorWallet
+        ? `Your demo wallet (${shortAddress(visitorWallet.publicKey)})`
+        : `${currentPersonaObj.name} (${currentPersonaObj.role})`;
+
+  const demoActor = visitorActive ? "Your demo wallet" : currentPersonaObj.name;
 
   const syncFromChain = useCallback(async () => {
     setDataSource("loading");
@@ -145,6 +171,19 @@ export function App() {
       }
       return { publicKey: freighterAddress };
     }
+    if (visitorWallet) {
+      const vkp = getVisitorKeypair();
+      if (vkp && vkp.publicKey() === visitorWallet.publicKey) {
+        if (visitorWallet.funded) {
+          return { publicKey: vkp.publicKey(), demoKeypair: vkp };
+        }
+        const funded = await fundVisitorWallet(vkp.publicKey());
+        if (funded) {
+          return { publicKey: vkp.publicKey(), demoKeypair: vkp };
+        }
+        // Funding failed. Fall through to the shared demo personas.
+      }
+    }
     const kp = getDemoKeypair(activePersona);
     if (!currentPersonaObj.fundedOnTestnet) {
       await ensureFriendbotFunded(kp.publicKey());
@@ -152,6 +191,60 @@ export function App() {
       setPersonas(getDemoPersonas());
     }
     return { publicKey: kp.publicKey(), demoKeypair: kp };
+  };
+
+  /** Funds the visitor wallet; returns true when it is ready to sign. */
+  const fundVisitorWallet = async (publicKey: string): Promise<boolean> => {
+    setVisitorStatus("funding");
+    setVisitorStatusText("Funding your demo wallet with Friendbot…");
+    const result = await fundWithFriendbot(publicKey, {
+      onAttempt: (attempt, attempts) => {
+        if (attempt > 1) {
+          setVisitorStatusText(`Friendbot was slow. Retrying (${attempt} of ${attempts})…`);
+        }
+      },
+    });
+    if (result.ok) {
+      const updated = markVisitorWalletFunded();
+      setVisitorWallet(updated ?? { publicKey, funded: true, createdAt: new Date().toISOString() });
+      setVisitorStatus("ready");
+      setVisitorStatusText(null);
+      setVisitorFallbackReason(null);
+      return true;
+    }
+    setVisitorStatus("failed");
+    setVisitorStatusText(result.reason);
+    setVisitorFallbackReason(
+      result.rateLimited
+        ? `${result.reason} Until it works, you’re signing with the shared demo personas (Ada, Tunde, Maya) below.`
+        : `${result.reason} Until funding works, you’re signing with the shared demo personas (Ada, Tunde, Maya) below.`
+    );
+    return false;
+  };
+
+  const handleGenerateVisitorWallet = async () => {
+    setVisitorStatus("creating");
+    setVisitorStatusText("Creating your demo wallet…");
+    setVisitorFallbackReason(null);
+    const created = createVisitorWallet();
+    setVisitorWallet(created);
+    const ok = await fundVisitorWallet(created.publicKey);
+    if (ok) {
+      setToast({ message: `Demo wallet ${shortAddress(created.publicKey)} is ready` });
+    }
+  };
+
+  const handleRetryVisitorFunding = async () => {
+    if (!visitorWallet) return;
+    await fundVisitorWallet(visitorWallet.publicKey);
+  };
+
+  const handleResetVisitorWallet = () => {
+    clearVisitorWallet();
+    setVisitorWallet(null);
+    setVisitorStatus("idle");
+    setVisitorStatusText(null);
+    setVisitorFallbackReason(null);
   };
 
   const handleConnectFreighter = async () => {
@@ -257,7 +350,7 @@ export function App() {
           hash: txHash,
           itemId: chipInItem.id,
           amountXlm: xlmNum,
-          actor: walletMode === "freighter" ? "Freighter" : currentPersonaObj.name,
+          actor: walletMode === "freighter" ? "Freighter" : demoActor,
           createdAt: new Date().toISOString(),
         },
         ...prev,
@@ -317,7 +410,7 @@ export function App() {
           label: `Added wish "${input.title}" (${formatXlm(input.priceStroops)})`,
           hash: txHash,
           amountXlm: stroopsToXlm(input.priceStroops),
-          actor: walletMode === "freighter" ? "Freighter" : currentPersonaObj.name,
+          actor: walletMode === "freighter" ? "Freighter" : demoActor,
           createdAt: new Date().toISOString(),
         },
         ...prev,
@@ -351,7 +444,7 @@ export function App() {
           hash: txHash,
           itemId: item.id,
           amountXlm: stroopsToXlm(item.fundedStroops),
-          actor: walletMode === "freighter" ? "Freighter" : currentPersonaObj.name,
+          actor: walletMode === "freighter" ? "Freighter" : demoActor,
           createdAt: new Date().toISOString(),
         },
         ...prev,
@@ -385,7 +478,7 @@ export function App() {
           hash: txHash,
           itemId: item.id,
           amountXlm: stroopsToXlm(item.fundedStroops),
-          actor: walletMode === "freighter" ? "Freighter" : currentPersonaObj.name,
+          actor: walletMode === "freighter" ? "Freighter" : demoActor,
           createdAt: new Date().toISOString(),
         },
         ...prev,
@@ -514,11 +607,24 @@ export function App() {
               </p>
             </div>
 
-            {/* Demo persona bar */}
+            {/* Per-visitor demo wallet */}
             {walletMode === "demo" && (
+              <DemoWalletPanel
+                wallet={visitorWallet}
+                status={visitorStatus}
+                statusText={visitorStatusText}
+                fallbackReason={visitorFallbackReason}
+                onGenerate={() => void handleGenerateVisitorWallet()}
+                onRetryFunding={() => void handleRetryVisitorFunding()}
+                onReset={handleResetVisitorWallet}
+              />
+            )}
+
+            {/* Demo persona bar: shared fallback signers, hidden while the visitor wallet signs */}
+            {usingPersona && (
               <div className="mt-4 flex w-full max-w-[440px] flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border-2 px-3 py-2" style={{ backgroundColor: "var(--surface)", borderColor: "#2B1530" }}>
                 <span className="text-xs font-medium text-[var(--text-muted)]">
-                  Acting as
+                  {visitorWallet && visitorStatus === "failed" ? "Fallback: acting as" : "Acting as"}
                 </span>
                 <div className="flex flex-wrap gap-1.5" role="group" aria-label="Demo persona">
                   {personas.map((p) => {
