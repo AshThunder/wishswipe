@@ -39,7 +39,7 @@ Built by **Chris Golden** for **Stellar Hacks: Full Orbit** (Default Track).
 | Ada chips in 30 XLM on #1 | [`fa9d4735…1ca82a29`](https://stellar.expert/explorer/testnet/tx/fa9d4735b6db12268e360325fba79091d44548423860e484cb8729df1ca82a29) |
 | Overpay Cap Verified on #1 (+25 XLM vs 20 left) | Rejected by contract: `Error(Contract, #7) ExceedsRemaining` |
 | Add Gift #4 (35mm Camera, 30 XLM) | [`63c175fa…34fa57a55`](https://stellar.expert/explorer/testnet/tx/63c175fafa757b34de9abf5057bd1a53e1ed257c1c05a85524e622434fa57a55) |
-| Ada (15 XLM) + Tunde (15 XLM) fund #4 to 100% | [`5358e765…a4e3e990`](https://stellar.expert/explorer/testnet/tx/5358e76597e2481d1f5dc00ad5c055991656a79ce61f95b511c80caa4e3e990) / [`07bf207f…b35fbf2`](https://stellar.expert/explorer/testnet/tx/07bf207fe29e88015bb395124dce771b32089dad7e247eee2ae2cd476b35fbf2) |
+| Ada (15 XLM) + Tunde (15 XLM) fund #4 to 100% | [`53588e76…a4e3e990`](https://stellar.expert/explorer/testnet/tx/53588e76597e2481d1f5dc00ad5c055991656a79ce61f95b511c80caa4e3e990) / [`07bf207f…b35fbf2`](https://stellar.expert/explorer/testnet/tx/07bf207fe29e88015bb395124dce771b32089dad7e247eee2ae2cd476b35fbf2) |
 | Maya claims funded pot #4 (30 XLM) | [`28aa0b9b…eb0c91d`](https://stellar.expert/explorer/testnet/tx/28aa0b9bfc9c96fddacc96610dd36594518895819954b7aa66659c521eb0c91d) |
 | Browser demo chip-in of the remaining 60 XLM on #2 (Espresso Machine), card flips to FUNDED | [e121d809…1c466062](https://stellar.expert/explorer/testnet/tx/e121d809c3d0c045d2c0878bffcf13a373f79a287a899d6503bfa8fe1c466062) |
 | Expired Gift #5 `refund_all` (10 XLM returned) | [`740ec8f6…d32f90d7`](https://stellar.expert/explorer/testnet/tx/740ec8f6acbc5230336eaca8b6a2f2df87b8f55cf671f2d3b2c23004d32f90d7) |
@@ -72,6 +72,7 @@ contracts/wishswipe-escrow (Rust / soroban-sdk 30.0.0)
 ### Dual Signing Modes
 1. **Freighter Wallet:** Connects via `@stellar/freighter-api` on Stellar Testnet so any real user can sign `contribute`, `add_item`, `claim`, and `refund_all` directly from their wallet.
 2. **Demo Wallets (Solo Demo Mode):** Generates ephemeral Testnet keypairs locally in `localStorage` (no secret keys committed to git) and auto-funds them via Stellar Friendbot. Switch between **Ada (Friend)**, **Tunde (Friend)**, and **Maya (Owner)** to demonstrate two friends funding a gift and the owner claiming it in one browser window using real Stellar Testnet transactions.
+3. **Visitor Demo Wallet:** Each browser can generate its own Testnet keypair, stored only in that browser’s `localStorage`, and fund it via Stellar Friendbot so a visitor can chip in from their own address. Shared Ada/Tunde/Maya demo wallets remain available as a fallback.
 
 ---
 
